@@ -92,6 +92,10 @@ class AvroGenerator:
     def generate(self):
         #initialize schema dict
         avro_schema = {}
+        total_schema = {"type": "record", "name": "ParserOutputSchema", "fields": []}
+        record_id_field = {"name": "record_id", "type": "string"}
+        parsed_record_field = {"name": "parsed_record", "type": ""}
+        total_schema["fields"].append(record_id_field)
         avro_schema["$data_model_vesion"] = self.version
         avro_schema["type"] = "record"
         avro_schema["name"] = "IngestDataModel"
@@ -110,7 +114,9 @@ class AvroGenerator:
         
         #Crawl the schema
         self.step_through_schema(avro_schema, ingest_schema, properties, required, namespace)
+        parsed_record_field["type"] = avro_schema
+        total_schema["fields"].append(parsed_record_field)
         
         #Save generated AVRO schema
         with open(self.avro_file, "w") as f:
-            json.dump(avro_schema, f, indent=2)
+            json.dump(total_schema, f, indent=2)
